@@ -1,0 +1,41 @@
+name: Rust CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  rust-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          override: true
+
+      - name: Install dependencies
+        run: |
+          cargo install cargo-tarpaulin
+          cargo install cargo-audit
+
+      - name: Run tests
+        run: cargo test --verbose
+
+      - name: Run tarpaulin (coverage, ignoring test functions)
+        run: cargo tarpaulin --ignore-tests --verbose
+
+      - name: Run clippy
+        run: cargo clippy -- -D warnings
+
+      - name: Check code formatting
+        run: cargo fmt -- --check
+
+      - name: Run audit (security vulnerability check)
+        run: cargo audit
